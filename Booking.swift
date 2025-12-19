@@ -8,66 +8,91 @@ enum BookingStatus: String, Codable, Content {
 }
 
 final class Booking: Model, Content {
+
     static let schema = "bookings"
 
     @ID(key: .id)
     var id: UUID?
 
+    // 🔗 Пользователь
+    @Parent(key: "user_id")
+    var user: User
+
+    // 🔗 Машина (может быть nil)
+    @OptionalParent(key: "car_id")
+    var car: Car?
+
+    // 📋 Данные услуги
     @Field(key: "service_title")
     var serviceTitle: String
 
     @Field(key: "master_name")
     var masterName: String
 
+    // 🗓 Дата записи (как пришла от клиента)
     @Field(key: "date")
     var date: Date
+
+    // ✅ День без времени (для фильтрации и MasterSchedule)
+    @Field(key: "day")
+    var day: Date
 
     @Field(key: "time")
     var time: String
 
-    @Field(key: "car_plate")
-    var carPlate: String
+    // 📞 Клиент
+    @OptionalField(key: "client_phone")
+    var clientPhone: String?
 
-    @Field(key: "created_at")
-    var createdAt: Date
-
-    @Field(key: "status")
-    var status: BookingStatus
-
-    @Field(key: "price")
+    // 💰 Цена
+    @OptionalField(key: "price")
     var price: Int?
 
-    @Field(key: "client_phone")
-    var clientPhone: String?
+    // 📌 Статус
+    @Field(key: "status")
+    var status: BookingStatus
 
     @Field(key: "is_confirmed")
     var isConfirmed: Bool
 
+    // ⏱
+    @Field(key: "created_at")
+    var createdAt: Date
+
     init() {}
 
     init(
-        id: UUID? = nil,
+        userID: UUID,
+        carID: UUID?,
         serviceTitle: String,
         masterName: String,
         date: Date,
         time: String,
-        carPlate: String,
-        createdAt: Date = Date(),
-        status: BookingStatus = .active,
-        price: Int? = nil,
-        clientPhone: String? = nil,
-        isConfirmed: Bool = false
+        clientPhone: String?
     ) {
-        self.id = id
+        self.$user.id = userID
+        self.$car.id = carID
+
         self.serviceTitle = serviceTitle
         self.masterName = masterName
+
         self.date = date
+        self.day = Booking.startOfDay(date)
+
         self.time = time
-        self.carPlate = carPlate
-        self.createdAt = createdAt
-        self.status = status
-        self.price = price
         self.clientPhone = clientPhone
-        self.isConfirmed = isConfirmed
+
+        self.price = nil
+        self.status = .active
+        self.isConfirmed = false
+        self.createdAt = Date()
+    }
+
+    // MARK: - Helpers
+
+    private static func startOfDay(_ date: Date) -> Date {
+        let cal = Calendar(identifier: .gregorian)
+        let comps = cal.dateComponents([.year, .month, .day], from: date)
+        return cal.date(from: comps) ?? date
     }
 }

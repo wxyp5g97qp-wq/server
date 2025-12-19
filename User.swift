@@ -10,22 +10,30 @@ final class User: Model, Content {
     @Field(key: "phone")
     var phone: String
 
-    @Field(key: "first_name")
+    @OptionalField(key: "first_name")
     var firstName: String?
 
-    @Field(key: "last_name")
+    @OptionalField(key: "last_name")
     var lastName: String?
 
-    @Field(key: "email")
+    @OptionalField(key: "email")
     var email: String?
 
     @Field(key: "role")
-    var role: String // "user" / "admin"
+    var role: String
 
-    @Field(key: "company_name")
+    @OptionalField(key: "company_name")
     var companyName: String?
 
-    init() {}
+    // ✅ Аватар URL (то, что присылает iOS после media/upload)
+    @OptionalField(key: "avatar_url")
+    var avatarURL: String?
+
+    // ✅ Токен для авторизации (Bearer)
+    @OptionalField(key: "auth_token")
+    var authToken: String?
+
+    init() { }
 
     init(
         id: UUID? = nil,
@@ -33,8 +41,10 @@ final class User: Model, Content {
         firstName: String? = nil,
         lastName: String? = nil,
         email: String? = nil,
-        role: String = "user",
-        companyName: String? = nil
+        role: String,
+        companyName: String? = nil,
+        avatarURL: String? = nil,
+        authToken: String? = nil
     ) {
         self.id = id
         self.phone = phone
@@ -43,21 +53,26 @@ final class User: Model, Content {
         self.email = email
         self.role = role
         self.companyName = companyName
+        self.avatarURL = avatarURL
+        self.authToken = authToken
     }
 }
 
-struct UserPublic: Content {
-    let id: UUID?
-    let phone: String
-    let firstName: String?
-    let lastName: String?
-    let email: String?
-    let role: String
-    let companyName: String?
-}
+// MARK: - Public DTO (что отдаём в API)
 
 extension User {
-    func asPublic() -> UserPublic {
+    struct Public: Content {
+        var id: UUID?
+        var phone: String
+        var firstName: String?
+        var lastName: String?
+        var email: String?
+        var role: String
+        var companyName: String?
+        var avatarURL: String?
+    }
+
+    func asPublic() -> Public {
         .init(
             id: id,
             phone: phone,
@@ -65,7 +80,12 @@ extension User {
             lastName: lastName,
             email: email,
             role: role,
-            companyName: companyName
+            companyName: companyName,
+            avatarURL: avatarURL
         )
     }
 }
+
+// MARK: - 🔐 AUTH SUPPORT (ВАЖНО)
+
+extension User: Authenticatable {}
