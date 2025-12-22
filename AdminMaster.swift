@@ -1,33 +1,23 @@
-import Vapor
-import Fluent
+import Foundation
 
-final class AdminMaster: Model, Content {
-    static let schema = "admin_masters"
-
-    @ID(key: .id)
-    var id: UUID?
-
-    @Field(key: "name")
+struct AdminMaster: Identifiable, Hashable {
+    let id: UUID
     var name: String
-
-    /// Категории, в которых работает мастер (например ["Тонировка", "Бронирование"])
-    @Field(key: "categories")
-    var categories: [String]
-
-    @Field(key: "image_url")
+    var categories: Set<String>
+    var imageData: Data?
     var imageURL: String?
 
-    init() {}
-
     init(
-        id: UUID? = nil,
+        id: UUID = UUID(),
         name: String,
-        categories: [String],
+        categories: Set<String> = [],
+        imageData: Data? = nil,
         imageURL: String? = nil
     ) {
         self.id = id
         self.name = name
         self.categories = categories
+        self.imageData = imageData
         self.imageURL = imageURL
     }
 }
